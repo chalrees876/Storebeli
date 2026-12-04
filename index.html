@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nook Shop Rankings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap">
+<style>
+/* VOICE everyday, playful, a little sweet
+   IDEA a high street of tiny shopfronts; each ranked shop is a hanging shop sign with its score
+   PICTURE an illustrated row of striped-awning shopfronts across the top, the list below it
+   COLOUR white ground, raspberry awnings lead, mint support, butter yellow accent on scores
+   TYPE Fredoka for signs and titles, Nunito Sans for text
+   LAYOUT title and counts across the top, street band, then tabs and list in one 760px column; phone stacks the same */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1216);--ink:light-dark(#2a1820,#fbeef2);--mute:light-dark(#7a6570,#c3aab5);--card:light-dark(#fff6f8,#25191f);--line:light-dark(#f2d6de,#3d2a33);--rasp:#e8466a;--rasp2:light-dark(#c42a50,#ff7a98);--mint:light-dark(#1f9e8f,#5fd6c6);--butter:#ffd34d;--sky:light-dark(#ffe9ee,#2b1a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.sign,.tab,.btn,.score{font-family:Fredoka,"Nunito Sans",system-ui,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(16px,4vw)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding-top:24px;padding-bottom:14px}
+h1{font-size:clamp(36px,6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;color:var(--rasp2);font-weight:700}
+.sub{margin:4px 0 0;color:var(--mute)}
+.counts{display:flex;gap:10px}
+.count{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:6px 14px;text-align:center}
+.count b{display:block;font:600 24px/1.1 Fredoka,sans-serif}
+.count span{font-size:13px;color:var(--mute)}
+.street{position:relative;height:190px;background:linear-gradient(var(--sky),var(--bg));border-bottom:6px solid var(--rasp)}
+.street svg{position:absolute;inset:0;width:100%;height:100%}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+.tab{flex:none;border:0;background:none;color:var(--mute);font-size:17px;font-weight:600;padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px}
+.tab[aria-selected=true]{background:var(--rasp);color:#fff}
+.tab:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.row:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+main{padding-block:20px 60px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px "Nunito Sans",sans-serif;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{font:16px "Nunito Sans",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:44px}
+.search{flex:1 1 220px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;cursor:pointer}
+.rank{font:700 18px Fredoka,sans-serif;color:var(--mute);width:2ch;text-align:right}
+.row h3{margin:0;font-size:19px;font-weight:600;line-height:1.2}
+.meta{font-size:14px;color:var(--mute)}
+.cat{display:inline-block;font-size:13px;font-weight:800;padding:1px 9px;border-radius:999px;margin-right:6px;color:#2a1820}
+.score{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:700;color:#2a1820;white-space:nowrap}
+.s-loved{background:var(--butter)}.s-fine{background:#bfe9e2}.s-meh{background:#e9dde1}
+.detail{grid-column:1/-1;display:none;border-top:1.5px dashed var(--line);padding-top:10px}
+.row.open .detail{display:block}
+.detail p{margin:0 0 10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-size:16px;font-weight:600;cursor:pointer;min-height:44px;background:var(--rasp);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.mint{background:var(--mint);color:#fff}
+.tier{font:600 15px Fredoka,sans-serif;color:var(--mute);margin:18px 4px 8px}
+.empty{text-align:center;color:var(--mute);padding:40px 16px;border:2px dashed var(--line);border-radius:18px}
+form{display:grid;gap:14px;max-width:520px}
+label{font-weight:800;font-size:14px;display:grid;gap:6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.note{font-size:13px;color:var(--mute);margin-top:24px}
+dialog{border:0;border-radius:24px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#2a182099}
+.dlg{padding:22px}
+.dlg h2{margin:0 0 4px;font-size:26px;line-height:1.1}
+.react{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.react button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:16px 8px;cursor:pointer;font:600 16px Fredoka,sans-serif;min-height:96px}
+.react button:hover{border-color:var(--rasp)}
+.react i{display:block;width:30px;height:30px;border-radius:50%;margin:0 auto 8px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch;margin:18px 0}
+.sign{border:0;border-radius:16px;padding:0 0 14px;cursor:pointer;background:var(--card);color:var(--ink);font-size:19px;font-weight:600;overflow:hidden;box-shadow:inset 0 0 0 2px var(--line);min-height:140px;display:flex;flex-direction:column}
+.sign:hover{box-shadow:inset 0 0 0 3px var(--rasp)}
+.awn{height:22px;background:repeating-linear-gradient(90deg,var(--c) 0 18px,#fff 18px 36px);border-radius:0 0 10px 10px;margin-bottom:12px}
+.sign small{display:block;font:14px "Nunito Sans",sans-serif;color:var(--mute);margin-top:4px;padding:0 8px}
+.or{align-self:center;font:600 15px Fredoka,sans-serif;color:var(--mute)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.prog div{height:100%;background:var(--rasp);transition:width .3s}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:999px;display:none;align-items:center;gap:12px;z-index:20;max-width:calc(100vw - 24px)}
+.toast.on{display:flex}.toast button{background:var(--butter);color:#2a1820;border:0;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.row{transition:transform .15s}.row:hover{transform:translateY(-2px)}}
+@media(max-width:600px){.street{height:140px}.two{grid-template-columns:minmax(0,1fr)}.vs{grid-template-columns:minmax(0,1fr)}.or{text-align:center}.row{gap:10px;padding:10px 12px}.score{width:46px;height:46px;font-size:18px}.react button{min-height:84px;font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>Nook</h1><p class="sub">Rank the little shops you love: boutiques, vintage, gift shops and souvenir spots.</p></div>
+  <div class="counts"><div class="count"><b id="nBeen">0</b><span>ranked</span></div><div class="count"><b id="nWant">0</b><span>want to go</span></div></div>
+</div></header>
+<div class="street" aria-hidden="true"><svg id="street"></svg></div>
+<nav><div class="wrap" role="tablist">
+  <button class="tab" role="tab" data-v="been" aria-selected="true">My ranking</button>
+  <button class="tab" role="tab" data-v="want" aria-selected="false">Want to go</button>
+  <button class="tab" role="tab" data-v="disc" aria-selected="false">Discover</button>
+  <button class="tab" role="tab" data-v="add" aria-selected="false">Add a shop</button>
+</div></nav>
+<main class="wrap" id="main"></main>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo" type="button">Undo</button></div>
+<script>
+{
+const CATS={Boutique:'#ffb3c4',Clothing:'#bcd7ff',Vintage:'#ffd9a8',Gifts:'#c9f0c0',Souvenirs:'#ffe680',Books:'#e2ccff',Stationery:'#bff0ea',Plants:'#cdeeb0',Ceramics:'#f6cdb8',Candy:'#ffc6e6'};
+const TIERS={loved:{name:'Loved it',lo:7,hi:10,col:'#ffd34d'},fine:{name:'It was fine',lo:4,hi:6.9,col:'#bfe9e2'},meh:{name:'Not for me',lo:0,hi:3.9,col:'#e9dde1'}};
+const SEED=[
+['Paper Moon Stationers','Stationery','Old Town','Portland','Washi tape wall goes floor to ceiling. Letterpress cards by local artists.'],
+['Second Chapter Books','Books','Riverside','Portland','Shop cat named Biscuit. Staff picks have handwritten notes.'],
+['Tidepool Gifts','Souvenirs','Harbor Row','Monterey','Best postcards on the wharf. Skip the keychains, get the enamel pins.'],
+['Wren & Thistle','Boutique','Pearl District','Portland','Linen dresses and tiny gold jewelry. Pricey but it lasts.'],
+['Loop Vintage','Vintage','Mission','San Francisco','Sorted by color. 70s denim section is the reason to go.'],
+['The Fern Room','Plants','Old Town','Portland','Tiny jungle. They repot for free if you buy a pot.'],
+['Clay Day Pottery','Ceramics','Riverside','Portland','Seconds shelf in the back has great deals on mugs.'],
+['Sugar Shack Sweets','Candy','Harbor Row','Monterey','Saltwater taffy pulled in the window.'],
+['Thread Count','Clothing','Mission','San Francisco','Good basics, small sizes run out fast.'],
+['Lucky Penny Souvenirs','Souvenirs','Fisherman\'s Wharf','San Francisco','Very touristy. Fine for a magnet, not much else.'],
+['Bramble Gift Co.','Gifts','Main Street','Hood River','Candles, local honey and the cutest baby clothes.'],
+['Pressed Flower Studio','Gifts','Mission','San Francisco','You can make your own bookmark at the counter.'],
+['Kite & Kettle','Gifts','Cannon Beach','Cannon Beach','Kites hanging from every beam. Very fun with kids.'],
+['Moth & Moss Vintage','Vintage','Hawthorne','Portland','Racks are packed tight. Bring patience.'],
+['Little Fig Boutique','Boutique','Main Street','Hood River','Friendly owner, good mix of local makers.'],
+['Ink & Ivy','Stationery','Hawthorne','Portland','Fountain pens you can test before you buy.']
+].map((r,i)=>({id:'s'+i,name:r[0],cat:r[1],area:r[2],city:r[3],note:r[4],sample:true}));
+const fresh=()=>({shops:SEED,rank:{loved:['s4','s0','s1','s10'],fine:['s3','s5','s8','s13'],meh:['s9']},want:['s2','s12','s15']});
+let st;
+try{st=JSON.parse(localStorage.getItem('nook-v1'))}catch(e){}
+st=window.claude?.hot?.data?.shops?window.claude.hot.data:(st&&st.shops?st:fresh());
+window.claude?.hot?.snapshot?.(()=>st);
+const save=()=>{try{localStorage.setItem('nook-v1',JSON.stringify(st))}catch(e){}};
+let view='been',cat='All',q='',openId=null,undoState=null,draft={};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shop=id=>st.shops.find(s=>s.id===id);
+const tierOf=id=>Object.keys(st.rank).find(t=>st.rank[t].includes(id));
+const scoreOf=id=>{const t=tierOf(id);if(!t)return null;const a=st.rank[t],n=a.length,i=a.indexOf(id),T=TIERS[t];return (T.lo+(T.hi-T.lo)*(n-i)/n).toFixed(1)};
+const ranked=()=>['loved','fine','meh'].flatMap(t=>st.rank[t]);
+const pull=id=>{for(const t in st.rank)st.rank[t]=st.rank[t].filter(x=>x!==id);st.want=st.want.filter(x=>x!==id)};
+const snap=msg=>{undoState=JSON.stringify(st);$('#toastMsg').textContent=msg;$('#toast').classList.add('on');clearTimeout(snap.t);snap.t=setTimeout(()=>$('#toast').classList.remove('on'),5000)};
+const match=s=>(cat==='All'||s.cat===cat)&&(!q||(s.name+' '+s.area+' '+s.city+' '+s.cat).toLowerCase().includes(q));
+const catChip=c=>`<span class="cat" style="background:${CATS[c]||'#ddd'}">${esc(c)}</span>`;
+
+function street(){
+  const svg=$('#street'),W=svg.clientWidth||800,H=svg.clientHeight||190;
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const cols=['#e8466a','#1f9e8f','#f39a2b','#6d7fe0','#d65db1','#3bb273'],walls=['#fff3e6','#fde2e8','#e6f4f1','#fff7d1','#ece7ff'];
+  let x=-10,out=`<defs><pattern id="str" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="8" height="10" fill="#fff"/></pattern></defs>`;
+  out+=`<rect y="${H-14}" width="${W}" height="14" fill="#d9c6cc"/>`;
+  while(x<W){
+    const w=90+rnd()*60,h=Math.min(H-18,Math.max(104,H*(0.55+rnd()*0.3))),y=H-14-h,c=cols[Math.floor(rnd()*cols.length)],wl=walls[Math.floor(rnd()*walls.length)];
+    out+=`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${wl}" stroke="#2a182033"/>`
+    +`<rect x="${x}" y="${y}" width="${w}" height="8" fill="#2a182022"/>`
+    +`<rect x="${x+10}" y="${y+14}" width="${w-20}" height="16" rx="4" fill="${c}"/>`
+    +`<rect x="${x+16}" y="${y+20}" width="${(w-32)*(0.4+rnd()*0.5)}" height="4" rx="2" fill="#fff9"/>`
+    +`<path d="M${x+4} ${y+38}h${w-8}l8 20h${-(w+8)}z" fill="${c}"/><path d="M${x+4} ${y+38}h${w-8}l8 20h${-(w+8)}z" fill="url(#str)" opacity=".85"/>`
+    +`<rect x="${x+10}" y="${y+64}" width="${w*0.48}" height="${h-80}" fill="#bfe3f2" stroke="#2a182055"/>`
+    +`<rect x="${x+10}" y="${y+64}" width="${w*0.48}" height="${(h-80)*0.35}" fill="#ffffff66"/>`
+    +`<rect x="${x+w*0.62}" y="${y+70}" width="${w*0.28}" height="${h-84}" rx="3" fill="${c}" opacity=".85"/>`
+    +`<circle cx="${x+w*0.66}" cy="${y+70+(h-84)/2}" r="2" fill="#fff"/>`
+    +[0,1,2].map(k=>`<circle cx="${x+18+k*(w*0.15)}" cy="${y+h-22}" r="${4+rnd()*3}" fill="${cols[Math.floor(rnd()*6)]}"/>`).join('')
+    +`</g>`;
+    x+=w+4;
+  }
+  svg.innerHTML=out;
+}
+const streetObs=new ResizeObserver(street);streetObs.observe($('#street'));
+
+function rowHTML(id,n){
+  const s=shop(id),t=tierOf(id),sc=scoreOf(id),open=openId===id;
+  return `<li class="row${open?' open':''}" tabindex="0" data-id="${id}">
+    <span class="rank">${n??''}</span>
+    <div><h3>${esc(s.name)}</h3><div class="meta">${catChip(s.cat)}${esc(s.area)}, ${esc(s.city)}</div></div>
+    ${sc?`<span class="score s-${t}">${sc}</span>`:`<button class="btn" data-act="rank" data-id="${id}">Rank</button>`}
+    <div class="detail">${s.note?`<p>${esc(s.note)}</p>`:''}<div class="acts">
+      ${sc?`<button class="btn ghost" data-act="rank" data-id="${id}">Re-rank</button>`:''}
+      ${!sc&&!st.want.includes(id)?`<button class="btn mint" data-act="want" data-id="${id}">Want to go</button>`:''}
+      ${sc||st.want.includes(id)?`<button class="btn ghost" data-act="remove" data-id="${id}">Remove from list</button>`:''}
+      ${!s.sample?`<button class="btn ghost" data-act="delete" data-id="${id}">Delete shop</button>`:''}
+    </div></div></li>`;
+}
+function tools(){
+  const used=['All',...Object.keys(CATS)];
+  return `<div class="tools"><input class="search" id="q" type="search" placeholder="Search by name, neighborhood or city" value="${esc(q)}" aria-label="Search shops">
+  </div><div class="tools">${used.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('')}</div>`;
+}
+function render(){
+  $('#nBeen').textContent=ranked().length;$('#nWant').textContent=st.want.length;
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
+  const m=$('#main');let h='';
+  if(view==='been'){
+    h=tools();let n=0,any=false;
+    for(const t of ['loved','fine','meh']){
+      const ids=st.rank[t].filter(id=>match(shop(id)));
+      const items=st.rank[t].map(id=>{n++;return match(shop(id))?rowHTML(id,n):''}).join('');
+      if(ids.length){any=true;h+=`<h2 class="tier">${TIERS[t].name}</h2><ul class="list">${items}</ul>`}
+    }
+    if(!any)h+=`<div class="empty">${ranked().length?'No ranked shops match that filter.':'Nothing ranked yet. Find a shop in Discover or add your own.'}</div>`;
+  }else if(view==='want'){
+    h=tools();const ids=st.want.filter(id=>match(shop(id)));
+    h+=ids.length?`<ul class="list">${ids.map(id=>rowHTML(id)).join('')}</ul>`:`<div class="empty">No shops saved for later. Tap “Want to go” on any shop in Discover.</div>`;
+  }else if(view==='disc'){
+    h=tools();const ids=st.shops.filter(s=>!tierOf(s.id)&&!st.want.includes(s.id)&&match(s)).map(s=>s.id);
+    h+=ids.length?`<ul class="list">${ids.map(id=>rowHTML(id)).join('')}</ul>`:`<div class="empty">You've been everywhere on the list. Add a shop you found.</div>`;
+  }else{
+    h=`<form id="addForm"><h2 style="margin:0;font-size:28px">Add a shop</h2>
+      <label>Shop name<input id="fName" required maxlength="60" value="${esc(draft.name)}" placeholder="e.g. The Button Box"></label>
+      <label>Kind of shop<select id="fCat">${Object.keys(CATS).map(c=>`<option${draft.cat===c?' selected':''}>${c}</option>`).join('')}</select></label>
+      <div class="two"><label>Neighborhood<input id="fArea" maxlength="40" value="${esc(draft.area)}" placeholder="Main Street"></label>
+      <label>City<input id="fCity" maxlength="40" value="${esc(draft.city)}" placeholder="Portland"></label></div>
+      <label>Notes<textarea id="fNote" rows="3" maxlength="300" placeholder="What made it special?">${esc(draft.note)}</textarea></label>
+      <div class="acts"><button class="btn" type="submit" value="rank">I've been, rank it</button><button class="btn mint" type="submit" value="want">Save to want to go</button></div></form>`;
+  }
+  if(view!=='add')h+=`<p class="note">The starter shops are made-up examples. Your rankings save in this browser.</p>`;
+  m.innerHTML=h;
+}
+
+/* ranking flow: pick a reaction, then binary-insert by head-to-head picks */
+let flow=null;
+function startRank(id){
+  flow={id,prev:tierOf(id)?JSON.stringify(st):null};
+  const s=shop(id);
+  $('#dlgBody').innerHTML=`<h2>How was ${esc(s.name)}?</h2><p class="meta">${catChip(s.cat)}${esc(s.area)}, ${esc(s.city)}</p>
+  <div class="react">${Object.entries(TIERS).map(([k,T])=>`<button data-tier="${k}"><i style="background:${T.col}"></i>${T.name}</button>`).join('')}</div>
+  <div class="acts"><button class="btn ghost" data-act="close">Cancel</button></div>`;
+  $('#dlg').showModal();
+}
+function pickTier(t){
+  const id=flow.id;for(const k in st.rank)st.rank[k]=st.rank[k].filter(x=>x!==id);
+  flow.t=t;flow.lo=0;flow.hi=st.rank[t].length;flow.steps=0;flow.max=Math.max(1,Math.ceil(Math.log2(flow.hi+1)));
+  ask();
+}
+function ask(){
+  if(flow.lo>=flow.hi)return place(flow.lo);
+  const mid=Math.floor((flow.lo+flow.hi)/2);flow.mid=mid;
+  const a=shop(flow.id),b=shop(st.rank[flow.t][mid]);
+  const card=(s,side)=>`<button class="sign" data-pick="${side}"><div class="awn" style="--c:${CATS[s.cat]}"></div>${esc(s.name)}<small>${esc(s.cat)} · ${esc(s.city)}</small></button>`;
+  $('#dlgBody').innerHTML=`<h2>Which did you like more?</h2><p class="meta">${TIERS[flow.t].name} · question ${flow.steps+1} of about ${flow.max}</p>
+  <div class="prog"><div style="width:${Math.min(100,flow.steps/flow.max*100)}%"></div></div>
+  <div class="vs">${card(a,'new')}<span class="or">or</span>${card(b,'old')}</div>
+  <div class="acts"><button class="btn ghost" data-pick="tie">Too close to call</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
+}
+function pick(p){
+  flow.steps++;
+  if(p==='tie')return place(flow.mid);
+  if(p==='new')flow.hi=flow.mid;else flow.lo=flow.mid+1;
+  ask();
+}
+function place(i){
+  st.want=st.want.filter(x=>x!==flow.id);st.rank[flow.t].splice(i,0,flow.id);save();
+  const s=shop(flow.id),n=ranked().indexOf(flow.id)+1;
+  $('#dlgBody').innerHTML=`<h2>${esc(s.name)}</h2><p style="margin:12px 0 18px;display:flex;align-items:center;gap:14px"><span class="score s-${flow.t}">${scoreOf(flow.id)}</span><span>Number ${n} of ${ranked().length} shops you've ranked.</span></p><div class="acts"><button class="btn" data-act="done">See my ranking</button></div>`;
+  flow.done=true;
+}
+function closeDlg(){
+  if(flow&&!flow.done){if(flow.prev)st=JSON.parse(flow.prev);else for(const k in st.rank)st.rank[k]=st.rank[k].filter(x=>x!==flow.id)}
+  flow=null;$('#dlg').close();save();render();
+}
+
+document.addEventListener('click',e=>{
+  const tab=e.target.closest('.tab');if(tab){view=tab.dataset.v;openId=null;render();return}
+  const ch=e.target.closest('[data-cat]');if(ch){cat=ch.dataset.cat;render();return}
+  const tr=e.target.closest('[data-tier]');if(tr){pickTier(tr.dataset.tier);return}
+  const pk=e.target.closest('[data-pick]');if(pk){pick(pk.dataset.pick);return}
+  const a=e.target.closest('[data-act]');
+  if(a){const id=a.dataset.id,act=a.dataset.act;
+    if(act==='rank')startRank(id);
+    else if(act==='want'){st.want.push(id);save();snap(shop(id).name+' saved to want to go');render()}
+    else if(act==='remove'){snap(shop(id).name+' removed');pull(id);save();render()}
+    else if(act==='delete'){snap(shop(id).name+' deleted');pull(id);st.shops=st.shops.filter(s=>s.id!==id);save();render()}
+    else if(act==='close')closeDlg();
+    else if(act==='done'){view='been';openId=flow.id;flow=null;$('#dlg').close();render()}
+    return}
+  const row=e.target.closest('.row');if(row){openId=openId===row.dataset.id?null:row.dataset.id;render()}
+});
+document.addEventListener('keydown',e=>{const row=e.target.closest?.('.row');if(row&&(e.key==='Enter'||e.key===' ')&&e.target===row){e.preventDefault();row.click()}});
+$('#dlg').addEventListener('cancel',e=>{e.preventDefault();closeDlg()});
+$('#undo').addEventListener('click',()=>{if(undoState){st=JSON.parse(undoState);undoState=null;save();render()}$('#toast').classList.remove('on')});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){q=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(pos,pos)}
+  const f={fName:'name',fCat:'cat',fArea:'area',fCity:'city',fNote:'note'}[e.target.id];if(f)draft[f]=e.target.value;
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const how=e.submitter?.value||'rank';
+  const s={id:'u'+Date.now(),name:$('#fName').value.trim(),cat:$('#fCat').value,area:$('#fArea').value.trim()||'Somewhere',city:$('#fCity').value.trim()||'Unknown city',note:$('#fNote').value.trim()};
+  if(!s.name)return;st.shops.push(s);draft={};save();
+  if(how==='want'){st.want.push(s.id);save();view='want';render()}else{view='been';render();startRank(s.id)}
+});
+render();
+}
+</script>
+</body>
+</html>
